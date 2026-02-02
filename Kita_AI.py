@@ -1,48 +1,37 @@
-import discord
-from discord import app_commands
-from discord.ext import commands
-import os
 import logging
+import discord
+from discord.ext import commands
 from dotenv import load_dotenv
-from modules import gemini_API
+import os
+
+from commands.ask_commands import setup_ask_commands
+from events.basic_events import setup_basic_events
+
+from events.message_events import setup_message_events
 
 load_dotenv()
 BOT_TOKEN = os.getenv("DISCORD_TOKEN")
 
-handler = logging.FileHandler(filename='discord.log', encoding='utf-8', mode='w')
 intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
 
-bot = commands.Bot(command_prefix='??', intents=intents)
+bot = commands.Bot(command_prefix="??", intents=intents)
 
-@bot.event
-async def on_ready():
-    await bot.tree.sync()
-    print(f"✅ Bot conectado como {bot.user}")
-    
-@bot.tree.command(name="ask", description="Talk with gemini!")
-@app_commands.describe(
-    prompt="Message to gemini"
+# Registrar eventos
+setup_basic_events(bot)
+
+# Registrar comandos
+setup_ask_commands(bot)
+
+# Registrar eventos de mensajes
+setup_message_events(bot)
+
+handler = logging.StreamHandler()
+
+bot.run(
+    BOT_TOKEN,
+    log_handler=handler,
+    # log_level=logging.DEBUG
+    log_level=logging.INFO
 )
-async def ask(
-    interaction: discord.Interaction,
-    prompt: str
-):
-    await interaction.response.defer(thinking=True)
-    response = gemini_API.gemini_response(prompt)
-    await interaction.followup.send(response)
-
-@bot.event
-async def on_message(message):
-    if message.content.startswith("??"):
-        prompt = message.content[len("??"):].strip()
-        if prompt:
-            print(f"Prompt recibido: {prompt}")
-            response = gemini_API.gemini_response(prompt)
-            await message.channel.send(response)
-        
-    await bot.process_commands(message)
-
-
-bot.run(BOT_TOKEN, log_handler=handler, log_level=logging.DEBUG)

@@ -17,3 +17,6 @@ __pycache__/
 # IDEs
 .vscode/
 .idea/
+
+# User data
+data/memory/*
