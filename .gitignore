@@ -1,0 +1,19 @@
+# Entorno virtual
+.venv/
+
+# Variables de entorno
+.env
+
+# Logs
+*.log
+
+# Archivos de sistema
+__pycache__/
+*.pyc
+
+# Memoria / datos locales
+*.csv
+
+# IDEs
+.vscode/
+.idea/
